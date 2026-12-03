@@ -1,0 +1,20 @@
+- name: Clone and Deploy voting-app repository
+  hosts: all
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Install git
+      ansible.builtin.apt:
+        name: git
+        state: present
+    - name: Clone the voting-app repo
+      ansible.builtin.git:
+        repo: "https://github.com/kodekloudhub/example-voting-app.git"
+        dest: "/opt/voting-app"
+        version: "master"
+        update: true
+    - name: Deploy the voting-app using Docker Compose
+      ansible.builtin.command:
+        chdir: "/opt/voting-app"
+        cmd: "docker compose -f docker-compose.images.yml up -d"
+      changed_when: "'Starting' in compose_status.stdout"

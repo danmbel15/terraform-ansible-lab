@@ -1,0 +1,26 @@
+- name: Verify voting-app deployment
+  hosts: all
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Save Docker Compose status to a variable
+      ansible.builtin.command:
+        chdir: "/opt/voting-app"
+        cmd: "docker compose ps"
+      register: compose_status
+      changed_when: false
+    - name: Check Docker Compose status
+      ansible.builtin.debug:
+        var: compose_status.stdout
+    - name: Check Voting page response
+      ansible.builtin.uri:
+        url: "http://localhost:8080"
+        method: GET
+        return_content: true
+        status_code: 200
+    - name: Check Results page response
+      ansible.builtin.uri:
+        url: "http://localhost:8081"
+        method: GET
+        return_content: true
+        status_code: 200

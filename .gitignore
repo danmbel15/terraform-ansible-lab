@@ -1,0 +1,13 @@
+# Terraform
+terraform/terraform.tfvars
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# Ansible local inventory
+ansible/inventory/terraform_state.yml
+
+# SSH keys
+*.pem
