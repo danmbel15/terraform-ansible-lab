@@ -11,3 +11,6 @@ ansible/inventory/terraform_state.yml
 
 # SSH keys
 *.pem
+
+# Voting app repo
+voting-app/

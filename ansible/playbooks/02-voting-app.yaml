@@ -17,4 +17,3 @@
       ansible.builtin.command:
         chdir: "/opt/voting-app"
         cmd: "docker compose -f docker-compose.images.yml up -d"
-      changed_when: "'Starting' in compose_status.stdout"

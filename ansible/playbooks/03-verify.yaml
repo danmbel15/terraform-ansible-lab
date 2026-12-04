@@ -3,24 +3,43 @@
   become: true
   gather_facts: true
   tasks:
-    - name: Save Docker Compose status to a variable
+    - name: Register Compose status and wait until all 5 services are running
       ansible.builtin.command:
         chdir: "/opt/voting-app"
-        cmd: "docker compose ps"
+        cmd: "docker compose ps --services --filter 'status=running'"
       register: compose_status
       changed_when: false
-    - name: Check Docker Compose status
-      ansible.builtin.debug:
-        var: compose_status.stdout
+      until: (compose_status.stdout_lines | sort) == (['db', 'redis', 'result', 'vote', 'worker'] | sort)
+      retries: 12
+      delay: 10
+    - name: Check db and redis services are healthy
+      # Shell instead of command because the command requires command substitution $(...)
+      ansible.builtin.shell:
+        chdir: "/opt/voting-app"
+        # Escape Docker's Go template braces to prevent Jinja2 from interpreting them.
+        cmd: "docker inspect --format '{{ '{{' }}.State.Health.Status{{ '}}' }}' $(docker compose ps -q db redis)"
+      register: health_status
+      changed_when: false
+      until: (health_status.stdout_lines | length == 2) and (health_status.stdout_lines | select('equalto', 'healthy') | list | length == 2)
+      retries: 12
+      delay: 10
     - name: Check Voting page response
       ansible.builtin.uri:
         url: "http://localhost:8080"
         method: GET
         return_content: true
         status_code: 200
+      register: vote_status
+      until: vote_status.status == 200
+      retries: 12
+      delay: 5
     - name: Check Results page response
       ansible.builtin.uri:
         url: "http://localhost:8081"
         method: GET
         return_content: true
         status_code: 200
+      register: result_status
+      until: result_status.status == 200
+      retries: 12
+      delay: 5
