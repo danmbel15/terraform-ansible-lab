@@ -24,7 +24,7 @@ The infrastructure currently consists of:
 - An Ubuntu 24.04 EC2 instance (`t3.small`).
 - An AWS EC2 key pair created from a locally generated SSH public key.
 
-Ansible uses a Terraform state inventory plugin to discover the EC2 instance's public IP address.
+Ansible uses an AWS plugin to discover the EC2 instance's public IP address.
 
 ### Application services
 
@@ -49,7 +49,7 @@ The application exposes two public endpoints:
 .
 ├── ansible/
 │   ├── inventory/
-│   │   └── terraform_state.yml.example
+│   │   └── aws_ec2.yml
 │   └── playbooks/
 │       ├── 01-docker.yaml
 │       ├── 02-voting-app.yaml
@@ -103,6 +103,7 @@ credential_process = aws configure export-credentials --profile default --format
 Make sure your `default` profile is already configured and authenticated.
 
 The AWS region is defined separately in `ansible/inventory/aws_ec2.yml`, under the `regions` setting. It does not need to be duplicated in the `ansible-process` profile.
+
 ## Deployment
 
 ### 1. Configure Terraform
@@ -150,15 +151,23 @@ terraform -chdir=terraform output public_ip
 
 ### 3. Configure the Ansible inventory
 
-Create a local inventory configuration from the example:
+The project includes a dynamic AWS EC2 inventory configuration at `ansible/inventory/aws_ec2.yml`.
+
+The `amazon.aws.aws_ec2` plugin queries AWS and automatically discovers running EC2 instances matching the project tag (`Project: terraform-ansible-lab`).
+
+Make sure the following requirements are met before proceeding:
+
+- The `amazon.aws` Ansible collection is installed.
+- The local AWS CLI profile `ansible-process` is configured as described in the prerequisites.
+- The EC2 instance is running and has the expected project tag.
+
+Verify that Ansible can discover the instance:
 
 ```bash
-cp ansible/inventory/terraform_state.yml.example ansible/inventory/terraform_state.yml
+ansible-inventory --graph
 ```
 
-Edit `ansible/inventory/terraform_state.yml` and replace the placeholder state path with the **absolute path** to the Terraform state file generated during provisioning.
-
-The inventory plugin reads the local Terraform state and exposes the EC2 instance's public IP as `ansible_host`.
+The discovered EC2 instance should appear under the `aws_ec2` inventory group.
 
 ### 4. Register the SSH host key
 
