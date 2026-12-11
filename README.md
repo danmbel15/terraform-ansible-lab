@@ -89,12 +89,20 @@ ssh-keygen -t ed25519 -f ~/.ssh/terraform-lab
 
 Terraform uses the public key (`~/.ssh/terraform-lab.pub`) to create the EC2 key pair, while Ansible uses the private key to connect to the instance.
 
-Install the Terraform inventory collection:
+#### AWS CLI profile configuration
 
-```bash
-ansible-galaxy collection install cloud.terraform
+The dynamic EC2 inventory uses the `amazon.aws.aws_ec2` plugin and requires an AWS CLI profile named `ansible-process`.
+
+This profile uses `credential_process` to retrieve credentials from the existing `default` profile. Add the following configuration to your local AWS shared config file (`~/.aws/config`):
+
+```ini
+[profile ansible-process]
+credential_process = aws configure export-credentials --profile default --format process
 ```
 
+Make sure your `default` profile is already configured and authenticated.
+
+The AWS region is defined separately in `ansible/inventory/aws_ec2.yml`, under the `regions` setting. It does not need to be duplicated in the `ansible-process` profile.
 ## Deployment
 
 ### 1. Configure Terraform
