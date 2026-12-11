@@ -14,6 +14,8 @@
         version: "master"
         update: true
     - name: Deploy the voting-app using Docker Compose
-      ansible.builtin.command:
-        chdir: "/opt/voting-app"
-        cmd: "docker compose -f docker-compose.images.yml up -d"
+      community.docker.docker_compose_v2:
+        project_src: "/opt/voting-app"
+        files:
+          - "docker-compose.images.yml"
+        state: present

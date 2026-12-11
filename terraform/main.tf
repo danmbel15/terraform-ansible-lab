@@ -82,7 +82,8 @@ resource "aws_instance" "app_server" {
   vpc_security_group_ids = [aws_security_group.web.id]
   key_name               = aws_key_pair.ssh.key_name
   tags = {
-    Name = var.instance_name
+    Name    = var.instance_name
+    Project = "terraform-ansible-lab"
   }
 }
 

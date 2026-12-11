@@ -1,0 +1,26 @@
+plugin: amazon.aws.aws_ec2
+
+# Make sure an aws profile named 'ansible-process' exists locally
+# It should retrieve credentials from a relevant profile using credential_process
+aws_profile: ansible-process
+
+# Stops using the deprecated 'tags' variable. Preventing warning messages during Ansible operations
+use_deprecated_tags: false
+
+# AWS region where the EC2 instances are located
+regions:
+  - us-east-2
+
+# Filters that search within AWS for running instances tagged as 'terraform-ansible-lab' to retrieve the IP address that Ansible will use for SSH
+filters:
+  instance-state-name: running
+  "tag:Project": terraform-ansible-lab
+
+# Uses the EC2's public IP address as the inventory hostname
+hostnames:
+  - ip-address
+
+# Sets the internal Ansible variables for future SSH connection
+compose:
+  ansible_host: public_ip_address
+  ansible_user: "'ubuntu'"

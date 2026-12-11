@@ -29,7 +29,7 @@
         types:
           - deb
         uris: https://download.docker.com/linux/ubuntu
-        suites: "{{ ansible_distribution_release }}"
+        suites: "{{ ansible_facts['distribution_release'] }}"
         architectures:
           - amd64
         components:
