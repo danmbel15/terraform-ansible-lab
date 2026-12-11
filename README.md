@@ -239,8 +239,8 @@ The security group should be reviewed before deploying this configuration in any
 
 The current implementation successfully provisions the infrastructure, deploys the application, and verifies its availability. There are still several areas worth improving:
 
-- **Dynamic inventory performance:** Investigate alternatives to the current Terraform state inventory plugin and reduce inventory initialization time
-- **Idempotent application deployment:** Replace the generic `command` invocation for Docker Compose with a dedicated Ansible module such as `community.docker.docker_compose_v2`.
+- ~~**Dynamic inventory performance:** Investigate alternatives to the current Terraform state inventory plugin and reduce inventory initialization time~~
+- ~~**Idempotent application deployment:** Replace the generic `command` invocation for Docker Compose with a dedicated Ansible module such as `community.docker.docker_compose_v2`.~~
 - **Health checks:** Expand application-level health verification and improve failure reporting.
 - **Observability:** Improve deployment logs and make troubleshooting easier.
 
